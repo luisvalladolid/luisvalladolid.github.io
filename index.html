@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Luis Valladolid</title>
+<meta name="claude:search" content="A personal essay blog with a home page, a list of writing, individual essay pages, an about page and a newsletter signup. It opens on a dark dusk illustration of an eagle gliding over a mountain ridge and city skyline, with orange light. Clean white reading pages with serif body text. A minimalist writer's website or personal newsletter site.">
+<meta name="description" content="Essays by Luis Valladolid on automation, work, and building things from the Philippines.">
+<meta property="og:title" content="Luis Valladolid">
+<meta property="og:description" content="Essays on automation, work, and building things.">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="alternate" type="application/rss+xml" title="Luis Valladolid" href="rss.xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121412);--ink:light-dark(#121412,#efeee8);--mute:light-dark(#5d625c,#a3a8a1);--line:light-dark(#e6e6e1,#2a2e29);--acc:#ff4f1a;--night:#0f110f;--soft:light-dark(#f4f3ee,#1a1d19)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;font-weight:600;letter-spacing:-.025em;line-height:1.05;margin:0}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding-inline:max(5vw,16px)}
+.read{max-width:680px;margin:0 auto;padding-inline:16px}
+button,input{font:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:60px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font:600 17px/1 "Inter Tight",sans-serif;letter-spacing:-.02em}
+.logo svg{width:30px;height:30px;flex:none}
+.nav{display:flex;gap:4px;flex-wrap:wrap}
+.nav a{text-decoration:none;padding:10px 12px;border-radius:8px;color:var(--mute);font-weight:500;font-size:15px}
+.nav a:hover,.nav a[aria-current=page]{color:var(--ink);background:var(--soft)}
+</style>
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#home" aria-label="Luis Valladolid, home">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="24" fill="#111311"/><path d="M15 96 L21 86 L16 82 L24 72 L19 67 L27 58 L23 52 C27 36 37 26 52 24 L70 25.5 C74 26 77 28 78 31 L75 51 C67 53 61 57 59 65 C58 76 62 87 68 96 Z" fill="#f0efe9"/><path d="M67 26 C80 25.5 89 32 91 43 C92 50 90 57 85 62 L84.5 54 C84 51 81 49.5 77 50 L61 51.5 C68 45 70 35 67 26 Z" fill="#ff4f1a"/><path d="M40 33.5 L69 28 L66 34.5 L49 38 Z" fill="#111311"/><circle cx="56.5" cy="39.5" r="3.2" fill="#111311"/></svg>
+      Luis Valladolid
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="#writing" data-r="writing">Writing</a>
+      <a href="#about" data-r="about">About</a>
+      <a href="#newsletter" data-r="newsletter">Newsletter</a>
+    </nav>
+  </div>
+</header>
+
+<main id="app">
+
+<section id="v-home" class="view">
+<style>
+.hero{background:var(--night);color:#efeee8;position:relative;overflow:hidden}
+.hero svg.scene{display:block;width:100%;height:clamp(300px,52vh,520px)}
+.hero .cap{position:absolute;inset:0 0 auto 0;padding-block:clamp(28px,6vw,72px)}
+.hero h1{font-size:clamp(36px,6vw,64px);max-width:12ch}
+@media(max-width:700px){.hero .cap{position:static;padding-top:4px}.hero svg.scene{height:280px}}
+.hero p{max-width:46ch;margin:14px 0 0;color:#cfd0c9;font-size:clamp(16px,1.6vw,18px)}
+.latest{padding-block:clamp(36px,6vw,72px)}
+.sec-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:8px;flex-wrap:wrap}
+.sec-h h2{font-size:clamp(24px,3vw,32px)}
+.sec-h a{color:var(--mute);font-weight:500;text-decoration:none}
+.sec-h a:hover{color:var(--acc)}
+.posts{list-style:none;margin:0;padding:0}
+.posts li a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 24px;padding:22px 0;border-bottom:1px solid var(--line);text-decoration:none}
+.posts li a:hover h3{color:var(--acc)}
+.posts h3{font-size:clamp(19px,2vw,23px);transition:color .15s}
+.posts time{color:var(--mute);font-size:14px;white-space:nowrap;padding-top:4px}
+.posts p{grid-column:1/-1;margin:0;color:var(--mute);max-width:64ch}
+.empty{color:var(--mute);padding:22px 0}
+</style>
+<div class="hero">
+  <svg class="scene" viewBox="0 0 1200 520" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f110f"/><stop offset=".4" stop-color="#1c120d"/><stop offset=".68" stop-color="#4a1f11"/><stop offset="1" stop-color="#c2461b"/></linearGradient>
+      <radialGradient id="sun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffb07a"/><stop offset="1" stop-color="#ff4f1a"/></radialGradient>
+      <radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ff7a3d" stop-opacity=".55"/><stop offset="1" stop-color="#ff4f1a" stop-opacity="0"/></radialGradient>
+    </defs>
+    <rect width="1200" height="520" fill="url(#sky)"/>
+    <circle cx="860" cy="388" r="230" fill="url(#glow)"/>
+    <circle cx="860" cy="392" r="78" fill="url(#sun)"/>
+    <path d="M0 360 C120 330 210 300 330 318 C430 334 500 280 610 290 C720 300 790 350 900 330 C1010 310 1100 300 1200 318 L1200 520 L0 520Z" fill="#7a2c14" opacity=".75"/>
+    <path d="M0 400 C150 372 260 384 380 360 C500 336 560 372 690 380 C820 388 930 356 1060 362 C1130 365 1170 372 1200 376 L1200 520 L0 520Z" fill="#4a1c0e"/>
+    <path d="M0 520 V444 h40 v-22 h26 v22 h18 v-48 h34 v48 h22 v-30 h28 v30 h16 v-66 h12 v-10 h20 v76 h26 v-38 h30 v38 h14 v-20 h40 v20 h20 v-56 h36 v56 h18 v-26 h24 v26 h30 v-84 h14 v-12 h16 v96 h22 v-40 h34 v40 h28 v-22 h26 v22 h18 v-60 h30 v60 h20 v-34 h40 v34 h16 v-18 h30 v18 h24 v-70 h12 v-8 h22 v78 h18 v-30 h36 v30 h24 v-46 h30 v46 h20 v-24 h28 v24 h20 v-54 h34 v54 h18 v-20 h40 v20 h22 v-36 h30 v36 h80 V520Z" fill="#181a17"/>
+    <g fill="#ffcf9e" opacity=".55"><rect x="128" y="412" width="4" height="4"/><rect x="236" y="392" width="4" height="4"/><rect x="244" y="404" width="4" height="4"/><rect x="452" y="394" width="4" height="4"/><rect x="560" y="374" width="4" height="4"/><rect x="568" y="398" width="4" height="4"/><rect x="760" y="420" width="4" height="4"/><rect x="884" y="404" width="4" height="4"/><rect x="1004" y="418" width="4" height="4"/></g>
+    <g transform="translate(900 205) rotate(-4) scale(.95)">
+      <path id="wl" d="M-8 -6 C-50 -24 -110 -34 -168 -30 L-198 -24 L-182 -17 L-202 -11 L-184 -6 L-198 1 L-178 2 L-190 9 C-130 12 -70 12 -12 10 Z" fill="#0b0c0b"/>
+      <use href="#wl" transform="scale(-1 1)"/>
+      <path d="M-13 -12 C-13 -26 13 -26 13 -12 L15 24 C8 32 -8 32 -15 24 Z" fill="#0b0c0b"/>
+      <path d="M-13 24 L-22 46 L22 46 L13 24 Z" fill="#efeee8"/>
+      <circle cx="0" cy="-26" r="11" fill="#efeee8"/>
+      <path d="M8 -29 L22 -24 L16 -20 L9 -20 Z" fill="#ff4f1a"/>
+      <circle cx="4" cy="-28" r="1.8" fill="#0b0c0b"/>
+    </g>
+  </svg>
+  <div class="cap"><div class="wrap">
+    <h1>Notes from the build.</h1>
+    <p>Essays by Luis Valladolid on automation, work and building things, written from the Philippines.</p>
+  </div></div>
+</div>
+<div class="wrap latest">
+  <div class="sec-h"><h2>Latest writing</h2><a href="#writing">All writing</a></div>
+  <ul class="posts" id="latest"></ul>
+</div>
+</section>
+
+<section id="v-writing" class="view" hidden>
+<style>
+.page-h{padding-block:clamp(40px,7vw,88px) 8px}
+.page-h h1{font-size:clamp(34px,5vw,52px)}
+.page-h p{color:var(--mute);margin:12px 0 0;max-width:56ch}
+</style>
+<div class="wrap">
+  <div class="page-h"><h1>Writing</h1><p>Everything I've published, newest first.</p></div>
+  <ul class="posts" id="all"></ul>
+</div>
+</section>
+
+<section id="v-post" class="view" hidden>
+<style>
+.post{padding-block:clamp(40px,7vw,88px)}
+.post .meta{color:var(--mute);font-size:14px;margin-bottom:14px}
+.post h1{font-size:clamp(32px,5vw,50px);margin-bottom:28px}
+.prose{font:19px/1.7 "Source Serif 4",Georgia,serif}
+.prose h2{font-size:26px;margin:1.8em 0 .5em}
+.prose h3{font-size:21px;margin:1.6em 0 .4em}
+.prose a{color:var(--acc);text-underline-offset:3px}
+.prose blockquote{margin:1.4em 0;padding-left:18px;border-left:3px solid var(--acc);color:var(--mute);font-style:italic}
+.prose img{max-width:100%;height:auto;border-radius:8px}
+.prose pre{overflow-x:auto;background:var(--soft);padding:16px;border-radius:8px;font-size:14px}
+.prose code{font-size:.85em;overflow-wrap:anywhere}
+.prose hr{border:0;border-top:1px solid var(--line);margin:2.4em 0}
+.back{display:inline-block;margin-top:40px;color:var(--mute);text-decoration:none;font-weight:500}
+.back:hover{color:var(--acc)}
+</style>
+<article class="read post">
+  <div class="meta" id="p-meta"></div>
+  <h1 id="p-title"></h1>
+  <div class="prose" id="p-body"></div>
+  <a class="back" href="#writing">← All writing</a>
+</article>
+</section>
+
+<section id="v-about" class="view" hidden>
+<style>
+.about{padding-block:clamp(40px,7vw,88px)}
+.about h1{font-size:clamp(34px,5vw,52px);margin-bottom:24px}
+.about .prose p{margin:0 0 1em}
+</style>
+<div class="read about">
+  <h1>About</h1>
+  <div class="prose">
+    <p>I'm Luis Valladolid, an automation engineer based in the Philippines.</p>
+    <p>I started as a software developer at Oracle. These days I build workflow automations and internal systems in Airtable, HubSpot, Make, Zapier and the OpenAI API, and I use Claude and Claude Code every day.</p>
+    <p>This site is where I write: about automation, about work, and about whatever I'm figuring out at the time.</p>
+    <p>If you want help with your systems, that's at <a href="https://lv-systems.netlify.app/">Luis Valladolid Systems</a>. You can also write to me at <a href="mailto:luismiguelvalladolid007@gmail.com">luismiguelvalladolid007@gmail.com</a>.</p>
+  </div>
+</div>
+</section>
+
+<section id="v-newsletter" class="view" hidden>
+<div class="read about">
+  <h1>Newsletter</h1>
+  <div class="prose"><p>Get new essays by email when I publish them. No account, no password, and you can unsubscribe at any time.</p></div>
+</div>
+</section>
+
+<section class="sub" id="subscribe">
+<style>
+.sub{background:var(--night);color:#efeee8;padding-block:clamp(40px,6vw,72px)}
+.sub .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px 48px;align-items:center}
+.sub h2{font-size:clamp(26px,3.4vw,38px)}
+.sub p{color:#b9bcb5;margin:10px 0 0}
+.sub form{display:flex;gap:10px;flex-wrap:wrap}
+.sub input[type=email]{flex:1 1 220px;min-height:48px;padding:0 14px;font-size:16px;border-radius:10px;border:1px solid #2f332e;background:#191c18;color:#efeee8}
+.sub button{min-height:48px;padding:0 22px;border:0;border-radius:10px;background:var(--acc);color:#111311;font-weight:600;cursor:pointer}
+.sub button:hover{filter:brightness(1.08)}
+.sub .msg{flex-basis:100%;margin:4px 0 0;font-size:14px;color:#cfd0c9;min-height:1.4em}
+.hp{position:absolute;left:-9999px}
+</style>
+<div class="wrap">
+  <div><h2>Get new essays by email.</h2><p>A short note when something new is up. Nothing else.</p></div>
+  <form id="nl" name="newsletter" method="POST" data-netlify="true" netlify-honeypot="company">
+    <input type="hidden" name="form-name" value="newsletter">
+    <label class="hp">Company <input id="nl-company" name="company" tabindex="-1" autocomplete="off"></label>
+    <label for="nl-email" class="hp">Email address</label>
+    <input id="nl-email" type="email" name="email" required placeholder="you@example.com" autocomplete="email">
+    <button type="submit">Subscribe</button>
+    <p class="msg" id="nl-msg" role="status"></p>
+  </form>
+</div>
+</section>
+
+</main>
+
+<style>
+.foot{border-top:1px solid var(--line);padding-block:28px;color:var(--mute);font-size:14px}
+.foot .wrap{display:flex;justify-content:space-between;gap:12px 24px;flex-wrap:wrap}
+.foot nav{display:flex;gap:18px;flex-wrap:wrap}
+.foot a{text-decoration:none}.foot a:hover{color:var(--acc)}
+</style>
+<footer class="foot">
+  <div class="wrap">
+    <span>© <span id="yr">2026</span> Luis Valladolid</span>
+    <nav aria-label="Footer"><a href="#writing">All writing</a><a href="rss.xml">RSS</a><a href="https://lv-systems.netlify.app/">Luis Valladolid Systems</a></nav>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=d=>{const[y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric'})};
+$('yr').textContent=new Date().getFullYear();
+let posts=[];
+const item=p=>`<li><a href="#${esc(p.slug)}"><h3>${esc(p.title)}</h3><time datetime="${esc(p.date)}">${esc(fmt(p.date))}</time>${p.summary?`<p>${esc(p.summary)}</p>`:''}</a></li>`;
+const list=(el,arr)=>{el.innerHTML=arr.length?arr.map(item).join(''):'<li class="empty">No essays yet.</li>'};
+const show=v=>{document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);document.querySelectorAll('.nav a').forEach(a=>a.dataset.r===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))};
+async function openPost(p){
+  show('post');
+  $('p-title').textContent=p.title;$('p-meta').textContent=fmt(p.date);$('p-body').textContent='Loading…';
+  document.title=p.title+' · Luis Valladolid';
+  try{const r=await fetch('posts/'+encodeURIComponent(p.slug)+'.md');if(!r.ok)throw 0;const md=(await r.text()).replace(/^---[\s\S]*?---\s*/,'');$('p-body').innerHTML=window.marked?marked.parse(md):md.split(/\n{2,}/).map(b=>'<p>'+esc(b)+'</p>').join('')}
+  catch(e){$('p-body').textContent='This essay could not be loaded.'}
+}
+function route(){
+  const h=location.hash.slice(1)||'home';
+  const p=posts.find(x=>x.slug===h);
+  if(p){openPost(p)}else{show(['writing','about','newsletter'].includes(h)?h:'home');document.title=h==='home'||!['writing','about','newsletter'].includes(h)?'Luis Valladolid':h[0].toUpperCase()+h.slice(1)+' · Luis Valladolid'}
+  scrollTo(0,0);
+}
+fetch('posts/posts.json').then(r=>r.json()).then(a=>{posts=a.filter(p=>!p.draft).sort((a,b)=>b.date.localeCompare(a.date));list($('latest'),posts.slice(0,5));list($('all'),posts);route()}).catch(()=>{$('latest').innerHTML=$('all').innerHTML='<li class="empty">Essays could not be loaded.</li>';route()});
+addEventListener('hashchange',route);
+route();
+$('nl').addEventListener('submit',async e=>{
+  e.preventDefault();const f=e.target,msg=$('nl-msg');
+  if(!/netlify\.app$|luisvalladolid\.com$/.test(location.hostname)){msg.textContent='Preview only: sign-ups start working once the site is live on Netlify.';return}
+  msg.textContent='Subscribing…';
+  try{const r=await fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(new FormData(f)).toString()});if(!r.ok)throw 0;msg.textContent="You're in. Thanks for subscribing.";f.reset()}
+  catch(err){msg.textContent='Something went wrong. Please try again.'}
+});
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

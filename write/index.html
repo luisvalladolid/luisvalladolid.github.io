@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Write a post</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121412);--ink:light-dark(#121412,#efeee8);--mute:light-dark(#5d625c,#a3a8a1);--line:light-dark(#dcdcd6,#2f332e);--soft:light-dark(#f4f3ee,#1a1d19);--acc:#ff4f1a;--night:#0f110f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}
+h1{font:700 clamp(28px,4vw,40px)/1.05 "Inter Tight",Inter,sans-serif;letter-spacing:-.025em;margin:0}
+a{color:inherit}
+.wrap{max-width:760px;margin:0 auto;padding:24px max(4vw,16px) 64px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:28px}
+.top a{color:var(--mute);text-decoration:none;font-weight:500}
+label{display:block;font-weight:600;font-size:14px;margin:0 0 6px}
+input[type=text],input[type=password],select,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+textarea{min-height:300px;resize:vertical;font:18px/1.65 "Source Serif 4",Georgia,serif}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;margin-bottom:18px}
+.mic{display:flex;align-items:center;gap:18px;background:var(--night);color:#efeee8;border-radius:18px;padding:20px;margin:6px 0 18px;flex-wrap:wrap}
+.mic button{width:84px;height:84px;border-radius:50%;border:0;background:var(--acc);color:#111311;cursor:pointer;display:grid;place-items:center;flex:none}
+.mic button svg{width:34px;height:34px}
+.mic button.on{background:#efeee8;animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 14px rgba(255,79,26,.25)}}
+.mic strong{display:block;font:600 19px/1.2 "Inter Tight",sans-serif}
+.mic span{color:#b9bcb5;font-size:14px}
+.live{color:var(--mute);font-style:italic;min-height:1.5em;margin:6px 0 0;font-size:15px}
+.checks{display:flex;gap:10px 24px;flex-wrap:wrap;margin:18px 0}
+.checks label{display:flex;align-items:center;gap:8px;font-weight:500;margin:0;min-height:44px;cursor:pointer}
+.checks input{width:20px;height:20px;accent-color:var(--acc)}
+.actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.pub{min-height:52px;padding:0 28px;border:0;border-radius:12px;background:var(--acc);color:#111311;font:600 17px Inter,sans-serif;cursor:pointer}
+.pub:disabled{opacity:.6;cursor:wait}
+.ghost{min-height:52px;padding:0 18px;border:1px solid var(--line);border-radius:12px;background:none;color:var(--mute);font:500 15px Inter,sans-serif;cursor:pointer}
+.msg{margin-top:16px;padding:14px 16px;border-radius:12px;background:var(--soft)}
+.msg:empty{display:none}
+.msg.err{border-left:4px solid #d93025}.msg.ok{border-left:4px solid #1e8e3e}
+.hint{color:var(--mute);font-size:14px;margin:6px 0 0}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><h1>Write a post</h1><a href="../">← Blog</a></div>
+
+  <div class="mic">
+    <button id="mic" type="button" aria-label="Start recording">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V22h2v-3.08A7 7 0 0 0 19 12h-2Z"/></svg>
+    </button>
+    <div>
+      <strong id="mic-state">Tap to talk</strong>
+      <span id="mic-sub">Speak your post. Tap again to stop. You can edit the text after.</span>
+    </div>
+  </div>
+
+  <label for="body">Your post</label>
+  <textarea id="body" placeholder="Your words appear here as you talk. You can also type or paste."></textarea>
+  <p class="live" id="live" aria-live="polite"></p>
+
+  <div class="row">
+    <div><label for="title">Title (optional)</label><input id="title" type="text" placeholder="Leave blank and one is made for you"></div>
+    <div><label for="lang">Speaking in</label>
+      <select id="lang"><option value="en-PH">English (Philippines)</option><option value="en-US">English (US)</option><option value="fil-PH">Filipino</option></select></div>
+  </div>
+
+  <div class="checks">
+    <label><input id="tidy" type="checkbox"> Tidy up with AI</label>
+    <label><input id="draft" type="checkbox"> Save as hidden draft</label>
+  </div>
+  <p class="hint">"Tidy up" removes ums and repeats, fixes punctuation and splits paragraphs. It keeps your words and adds nothing new.</p>
+
+  <div class="row" style="margin-top:18px">
+    <div><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password"></div>
+    <div class="checks" style="margin:24px 0 0"><label><input id="remember" type="checkbox" checked> Remember on this device</label></div>
+  </div>
+
+  <div class="actions">
+    <button class="pub" id="publish" type="button">Publish</button>
+    <button class="ghost" id="clear" type="button">Clear</button>
+  </div>
+  <div class="msg" id="msg" role="status"></div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
+const body=$('body'),title=$('title'),pw=$('pw');
+body.value=store.get('lvw-body')||'';title.value=store.get('lvw-title')||'';pw.value=store.get('lvw-pw')||'';
+$('lang').value=store.get('lvw-lang')||'en-PH';
+$('tidy').checked=store.get('lvw-tidy')==='1';$('tidy').addEventListener('change',e=>store.set('lvw-tidy',e.target.checked?'1':'0'));
+body.addEventListener('input',()=>store.set('lvw-body',body.value));
+title.addEventListener('input',()=>store.set('lvw-title',title.value));
+$('lang').addEventListener('change',e=>store.set('lvw-lang',e.target.value));
+const msg=(t,cls)=>{$('msg').className='msg '+(cls||'');$('msg').innerHTML=t};
+
+// Voice
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null,on=false;
+const setMic=s=>{on=s;$('mic').classList.toggle('on',s);$('mic').setAttribute('aria-label',s?'Stop recording':'Start recording');$('mic-state').textContent=s?'Listening… tap to stop':'Tap to talk';if(!s)$('live').textContent=''};
+if(!SR){
+  $('mic-state').textContent='Voice not supported in this browser';
+  $('mic-sub').textContent='Open this page in Google Chrome or Microsoft Edge, or use your keyboard\'s microphone key to dictate.';
+  $('mic').disabled=true;$('mic').style.opacity=.4;
+}
+function start(){
+  rec=new SR();rec.lang=$('lang').value;rec.continuous=true;rec.interimResults=true;
+  rec.onresult=e=>{let interim='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal){const t=r[0].transcript.trim();if(t){body.value+=(body.value&&!/\s$/.test(body.value)?' ':'')+t;store.set('lvw-body',body.value);body.scrollTop=body.scrollHeight}}else interim+=r[0].transcript}$('live').textContent=interim};
+  rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){msg('Microphone access was blocked. Allow the microphone for this site in your browser\'s address bar, then try again.','err');setMic(false)}};
+  rec.onend=()=>{if(on){try{rec.start()}catch(e){setMic(false)}}};
+  rec.start();setMic(true);msg('');
+}
+$('mic').addEventListener('click',()=>{if(on){on=false;rec&&rec.stop();setMic(false);if(body.value&&!/\n\n$/.test(body.value)){body.value+='\n\n';store.set('lvw-body',body.value)}}else{try{start()}catch(e){msg('Could not start the microphone.','err')}}});
+
+$('clear').addEventListener('click',()=>{if(!body.value||confirmClear()){body.value='';title.value='';store.set('lvw-body',null);store.set('lvw-title',null);msg('')}});
+let armed=false;function confirmClear(){if(armed)return true;armed=true;$('clear').textContent='Tap again to clear';setTimeout(()=>{armed=false;$('clear').textContent='Clear'},3000);return false}
+
+$('publish').addEventListener('click',async()=>{
+  if(on){on=false;rec&&rec.stop();setMic(false)}
+  if(body.value.trim().length<20){msg('Say or type a bit more first.','err');return}
+  if(!pw.value){msg('Enter your password.','err');pw.focus();return}
+  store.set('lvw-pw',$('remember').checked?pw.value:null);
+  $('publish').disabled=true;msg($('tidy').checked?'Tidying up and publishing… this can take 20 seconds.':'Publishing…');
+  try{
+    const r=await fetch('/api/publish-post',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({password:pw.value,title:title.value,text:body.value,tidy:$('tidy').checked,draft:$('draft').checked})});
+    const d=await r.json().catch(()=>({error:'Unexpected response from the server.'}));
+    if(!r.ok||!d.ok)throw new Error(d.error||'Publishing failed.');
+    const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    msg(d.draft?`Saved "<b>${esc(d.title)}</b>" as a hidden draft.`:`Posted "<b>${esc(d.title)}</b>". It goes live in about a minute at <a href="../#${encodeURIComponent(d.slug)}">your blog</a>.`,'ok');
+    body.value='';title.value='';store.set('lvw-body',null);store.set('lvw-title',null);
+  }catch(e){msg(e.message,'err')}
+  finally{$('publish').disabled=false}
+});
+}
+</script>
+</body>
+</html>
