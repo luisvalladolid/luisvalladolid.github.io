@@ -1,0 +1,26 @@
+name: Update RSS feed
+on:
+  push:
+    branches: [main]
+    paths: ['posts/**', 'scripts/rss.mjs']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  rss:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build rss.xml
+        env:
+          URL: https://luisvalladolid.github.io
+        run: node scripts/rss.mjs
+      - name: Commit rss.xml if it changed
+        run: |
+          if [ -n "$(git status --porcelain rss.xml)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add rss.xml
+            git commit -m "Update RSS feed"
+            git push
+          fi

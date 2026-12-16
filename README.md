@@ -17,7 +17,7 @@ Separate from the Luis Valladolid Systems landing page (lv-systems.netlify.app).
 1. Add `posts/<slug>.md` with the essay in Markdown.
 2. Add `{ "slug", "title", "date": "YYYY-MM-DD", "summary" }` to the top of `posts/posts.json`
    (add `"draft": true` to hide it).
-3. Commit. The **Deploy blog** GitHub Action rebuilds the site and `rss.xml`.
+3. Commit. GitHub Pages updates the site in about a minute, and the **Update RSS feed** action refreshes `rss.xml`.
 
 ## Newsletter
 
@@ -30,4 +30,4 @@ The sign-up form is an Airtable form embedded on the site. Sign-ups land in the
 - `posts/`: essays and the post list
 - `write/`: the voice posting page (not linked from the site; needs your GitHub key)
 - `scripts/rss.mjs`: builds `rss.xml` on each deploy
-- `.github/workflows/pages.yml`: deploys to GitHub Pages on every commit to `main`
+- `.github/workflows/rss.yml`: rebuilds `rss.xml` when posts change (Pages serves the `main` branch as is)
