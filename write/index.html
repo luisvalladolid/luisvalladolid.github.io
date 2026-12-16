@@ -44,6 +44,7 @@ textarea{min-height:300px;resize:vertical;font:18px/1.65 "Source Serif 4",Georgi
 .msg:empty{display:none}
 .msg.err{border-left:4px solid #d93025}.msg.ok{border-left:4px solid #1e8e3e}
 .keys{margin:18px 0;border:1px solid var(--line);border-radius:12px;padding:12px 16px}.keys summary{cursor:pointer;font-weight:600;min-height:28px}
+.picker{margin-bottom:22px}.picker select{width:100%}#sumwrap{margin-top:18px}.viewlink{display:inline-flex;align-items:center;text-decoration:none;color:inherit}.viewlink[hidden],#sumwrap[hidden]{display:none}
 .hint{color:var(--mute);font-size:14px;margin:6px 0 0}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
@@ -52,6 +53,9 @@ textarea{min-height:300px;resize:vertical;font:18px/1.65 "Source Serif 4",Georgi
 <body>
 <div class="wrap">
   <div class="top"><h1>Write a post</h1><a href="../">← Blog</a></div>
+
+  <div class="picker"><label for="pick">Edit an existing post</label>
+    <select id="pick"><option value="">New post</option></select></div>
 
   <div class="mic">
     <button id="mic" type="button" aria-label="Start recording">
@@ -73,6 +77,8 @@ textarea{min-height:300px;resize:vertical;font:18px/1.65 "Source Serif 4",Georgi
       <select id="lang"><option value="en-PH">English (Philippines)</option><option value="en-US">English (US)</option><option value="fil-PH">Filipino</option></select></div>
   </div>
 
+  <div id="sumwrap" hidden><label for="summary">Summary (shown in the post list)</label><input id="summary" type="text" maxlength="300"></div>
+
   <div class="checks">
     <label><input id="tidy" type="checkbox"> Tidy up with AI</label>
     <label><input id="draft" type="checkbox"> Save as hidden draft</label>
@@ -91,6 +97,7 @@ textarea{min-height:300px;resize:vertical;font:18px/1.65 "Source Serif 4",Georgi
   <div class="actions">
     <button class="pub" id="publish" type="button">Publish</button>
     <button class="ghost" id="clear" type="button">Clear</button>
+    <a class="ghost viewlink" id="viewlink" href="../" hidden>View post</a>
   </div>
   <div class="msg" id="msg" role="status"></div>
 </div>
@@ -106,8 +113,8 @@ if(!gh.value)$('keys').open=true;
 gh.addEventListener('change',()=>store.set('lvw-gh',gh.value.trim()||null));oa.addEventListener('change',()=>store.set('lvw-oa',oa.value.trim()||null));
 $('lang').value=store.get('lvw-lang')||'en-PH';
 $('tidy').checked=store.get('lvw-tidy')==='1';$('tidy').addEventListener('change',e=>store.set('lvw-tidy',e.target.checked?'1':'0'));
-body.addEventListener('input',()=>store.set('lvw-body',body.value));
-title.addEventListener('input',()=>store.set('lvw-title',title.value));
+body.addEventListener('input',()=>{if(!editing)store.set('lvw-body',body.value)});
+title.addEventListener('input',()=>{if(!editing)store.set('lvw-title',title.value)});
 $('lang').addEventListener('change',e=>store.set('lvw-lang',e.target.value));
 const msg=(t,cls)=>{$('msg').className='msg '+(cls||'');$('msg').innerHTML=t};
 
@@ -122,7 +129,7 @@ if(!SR){
 }
 function start(){
   rec=new SR();rec.lang=$('lang').value;rec.continuous=true;rec.interimResults=true;
-  rec.onresult=e=>{let interim='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal){const t=r[0].transcript.trim();if(t){body.value+=(body.value&&!/\s$/.test(body.value)?' ':'')+t;store.set('lvw-body',body.value);body.scrollTop=body.scrollHeight}}else interim+=r[0].transcript}$('live').textContent=interim};
+  rec.onresult=e=>{let interim='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal){const t=r[0].transcript.trim();if(t){body.value+=(body.value&&!/\s$/.test(body.value)?' ':'')+t;if(!editing)store.set('lvw-body',body.value);body.scrollTop=body.scrollHeight}}else interim+=r[0].transcript}$('live').textContent=interim};
   rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){msg('Microphone access was blocked. Allow the microphone for this site in your browser\'s address bar, then try again.','err');setMic(false)}};
   rec.onend=()=>{if(on){try{rec.start()}catch(e){setMic(false)}}};
   rec.start();setMic(true);msg('');
@@ -146,7 +153,72 @@ async function tidy(text,t){
   if(!r.ok)throw new Error('AI tidy-up failed ('+r.status+'). Check your OpenAI key, or untick Tidy up.');
   const d=await r.json();const o=JSON.parse(d.choices[0].message.content);if(!o.markdown)throw new Error('AI tidy-up returned nothing.');return o;
 }
+
+// ---------- Edit mode ----------
+let editing=null; // {slug, entry}
+const pick=$('pick');
+async function loadList(){
+  try{let posts;
+    if(gh.value.trim()){const r=await api('posts/posts.json?ref='+BRANCH);if(r.ok)posts=JSON.parse(unb64((await r.json()).content))}
+    if(!posts){const r=await fetch('../posts/posts.json?v='+Date.now(),{cache:'no-store'});posts=await r.json()}
+    for(const p of posts){const o=document.createElement('option');o.value=p.slug;o.textContent=(p.draft?'[Draft] ':'')+p.title+' ('+p.date+')';pick.appendChild(o)}
+    return posts}catch(e){return []}
+}
+function newMode(){
+  editing=null;document.querySelector('h1').textContent='Write a post';$('publish').textContent='Publish';$('sumwrap').hidden=true;$('viewlink').hidden=true;
+  $('draft').checked=false;body.value=store.get('lvw-body')||'';title.value=store.get('lvw-title')||'';msg('');
+  history.replaceState(null,'',location.pathname);
+}
+async function editMode(slug){
+  msg('Loading post…');
+  try{
+    let entry,text,posts;
+    if(gh.value.trim()){
+      const lr=await api('posts/posts.json?ref='+BRANCH);if(lr.ok)posts=JSON.parse(unb64((await lr.json()).content));
+      const mr=await api('posts/'+encodeURIComponent(slug)+'.md?ref='+BRANCH);if(mr.ok)text=unb64((await mr.json()).content);
+    }
+    if(!posts)posts=await (await fetch('../posts/posts.json?v='+Date.now(),{cache:'no-store'})).json();
+    entry=posts.find(p=>p.slug===slug);if(!entry)throw new Error('That post was not found.');
+    if(text==null){const r=await fetch('../posts/'+encodeURIComponent(slug)+'.md?v='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('Could not load the post text.');text=await r.text()}
+    editing={slug,entry};
+    document.querySelector('h1').textContent='Edit post';$('publish').textContent='Save changes';
+    title.value=entry.title||'';body.value=text.replace(/\n+$/,'');$('summary').value=entry.summary||'';$('sumwrap').hidden=false;
+    $('draft').checked=!!entry.draft;$('viewlink').hidden=false;$('viewlink').href='../#'+encodeURIComponent(slug);
+    pick.value=slug;history.replaceState(null,'','?edit='+encodeURIComponent(slug));msg('');
+  }catch(e){msg(e.message||'Could not load that post.','err');newMode();pick.value=''}
+}
+pick.addEventListener('change',()=>pick.value?editMode(pick.value):newMode());
+loadList().then(()=>{const s=new URLSearchParams(location.search).get('edit');if(s)editMode(s)});
+
+async function saveEdit(){
+  const {slug}=editing;let text=body.value.trim(),t=title.value.trim().slice(0,140),summary=$('summary').value.trim();
+  if(text.length<20){msg('The post needs a bit more text.','err');return}
+  if(!gh.value.trim()){$('keys').open=true;msg('Add your GitHub key in Settings first.','err');gh.focus();return}
+  store.set('lvw-gh',gh.value.trim());
+  $('publish').disabled=true;
+  try{
+    if($('tidy').checked){if(!oa.value.trim()){$('keys').open=true;throw new Error('Add your OpenAI key in Settings, or untick Tidy up.')}msg('Tidying up… this can take 20 seconds.');const o=await tidy(text,t);text=String(o.markdown).trim()}
+    if(!t)t=words(text.split(/\n/)[0],8).replace(/[.,;:!?…]+$/,'');
+    if(!summary)summary=words(text,24);
+    msg('Saving…');
+    const mr=await api('posts/'+encodeURIComponent(slug)+'.md?ref='+BRANCH);
+    if(mr.status===401||mr.status===403)throw new Error('GitHub refused your key. Check it has Contents: Read and write on '+REPO+'.');
+    const sha=mr.ok?(await mr.json()).sha:undefined;
+    const pr=await api('posts/'+encodeURIComponent(slug)+'.md',{method:'PUT',body:JSON.stringify({message:'Edit post: '+t,content:b64(text+'\n'),branch:BRANCH,...(sha?{sha}:{})})});
+    if(!pr.ok)throw new Error('GitHub refused the change ('+pr.status+').');
+    const lr=await api('posts/posts.json?ref='+BRANCH);if(!lr.ok)throw new Error('Could not read the post list ('+lr.status+').');
+    const lf=await lr.json();const posts=JSON.parse(unb64(lf.content));const e=posts.find(p=>p.slug===slug);
+    if(e){const before=JSON.stringify(e);e.title=t;e.summary=summary;if($('draft').checked)e.draft=true;else delete e.draft;
+      if(JSON.stringify(e)!==before){const ur=await api('posts/posts.json',{method:'PUT',body:JSON.stringify({message:`Update "${t}" in post list`,content:b64(JSON.stringify(posts,null,2)+'\n'),sha:lf.sha,branch:BRANCH})});if(!ur.ok)throw new Error('Saved the text, but the title/summary update failed ('+ur.status+'). Try again.')}}
+    const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    editing.entry=e||editing.entry;
+    const o=[...pick.options].find(o=>o.value===slug);if(o)o.textContent=($('draft').checked?'[Draft] ':'')+t+' ('+(e?e.date:'')+')';
+    msg(`Saved "<b>${esc(t)}</b>". Changes show on <a href="../#${encodeURIComponent(slug)}">your blog</a> in about a minute.`,'ok');
+  }catch(err){msg(err.message||'Saving failed.','err')}
+  finally{$('publish').disabled=false}
+}
 $('publish').addEventListener('click',async()=>{
+  if(editing){if(on){on=false;rec&&rec.stop();setMic(false)}return saveEdit()}
   if(on){on=false;rec&&rec.stop();setMic(false)}
   let text=body.value.trim(),t=title.value.trim().slice(0,140),summary='';
   if(text.length<20){msg('Say or type a bit more first.','err');return}

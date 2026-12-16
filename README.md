@@ -38,3 +38,10 @@ When `posts/posts.json` gains a newly published post, the **Email subscribers ab
 workflow sends its title, summary and link to an Airtable automation (webhook URL stored in the
 repo secret `AIRTABLE_POST_WEBHOOK`). Airtable then emails every subscriber marked Subscribed.
 New subscribers get a welcome email from the **Welcome new subscriber** automation.
+
+## Editing a post
+
+Open any post on the blog in the browser where your GitHub key is saved and press **Edit this post**
+(visitors never see the button). Or go to `/write/` and pick a post from **Edit an existing post**,
+including hidden drafts. Change the title, summary or text, then press **Save changes**.
+Unticking "Save as hidden draft" publishes a draft, which also emails subscribers.

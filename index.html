@@ -140,11 +140,13 @@ button,input{font:inherit}
 .prose pre{overflow-x:auto;background:var(--soft);padding:16px;border-radius:8px;font-size:14px}
 .prose code{font-size:.85em;overflow-wrap:anywhere}
 .prose hr{border:0;border-top:1px solid var(--line);margin:2.4em 0}
+.edit-post{display:inline-flex;align-items:center;gap:6px;margin:-4px 0 18px;padding:7px 14px;border:1px solid var(--line);border-radius:999px;color:var(--ink);font-size:14px;font-weight:500;text-decoration:none}.edit-post:hover{border-color:var(--acc);color:var(--acc)}.edit-post[hidden]{display:none}
 .back{display:inline-block;margin-top:40px;color:var(--mute);text-decoration:none;font-weight:500}
 .back:hover{color:var(--acc)}
 </style>
 <article class="read post">
   <div class="meta" id="p-meta"></div>
+  <a class="edit-post" id="p-edit" href="write/" hidden>Edit this post</a>
   <h1 id="p-title"></h1>
   <div class="prose" id="p-body"></div>
   <a class="back" href="#writing">← All writing</a>
@@ -224,6 +226,7 @@ async function openPost(p){
   show('post');
   $('p-title').textContent=p.title;$('p-meta').textContent=fmt(p.date);$('p-body').textContent='Loading…';
   document.title=p.title+' · Luis Valladolid';
+  {let k=null;try{k=localStorage.getItem('lvw-gh')}catch(e){}const ed=$('p-edit');ed.hidden=!k;ed.href='write/?edit='+encodeURIComponent(p.slug)}
   try{const r=await fetch('posts/'+encodeURIComponent(p.slug)+'.md?v='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const md=(await r.text()).replace(/^---[\s\S]*?---\s*/,'');$('p-body').innerHTML=window.marked?marked.parse(md):md.split(/\n{2,}/).map(b=>'<p>'+esc(b)+'</p>').join('')}
   catch(e){$('p-body').textContent='This essay could not be loaded.'}
 }
