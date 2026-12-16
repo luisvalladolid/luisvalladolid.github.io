@@ -3,7 +3,8 @@
     "slug": "testing-blog-02",
     "title": "testing blog 02",
     "date": "2026-12-17",
-    "summary": "testing blog 02 testing blog 02testing blog 02testing blog 02testing blog 02testing blog 02testing blog 02testing blog 02testing blog 02testing blog 02"
+    "summary": "testing blog 02 testing blog 02testing blog 02testing blog 02testing blog 02testing blog 02testing blog 02testing blog 02testing blog 02testing blog 02",
+    "draft": true
   },
   {
     "slug": "first-blog",
