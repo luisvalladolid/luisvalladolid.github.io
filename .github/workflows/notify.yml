@@ -1,0 +1,26 @@
+name: Email subscribers about new posts
+on:
+  push:
+    branches: [main]
+    paths: ['posts/posts.json']
+  workflow_dispatch:
+    inputs:
+      test:
+        description: 'Send a test payload instead (does not email anyone while the Airtable automation is off)'
+        type: boolean
+        default: true
+permissions:
+  contents: read
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Send new posts to Airtable
+        env:
+          AIRTABLE_POST_WEBHOOK: ${{ secrets.AIRTABLE_POST_WEBHOOK }}
+          BEFORE_SHA: ${{ github.event.before }}
+          TEST_SEND: ${{ github.event_name == 'workflow_dispatch' && inputs.test }}
+        run: node scripts/notify.mjs

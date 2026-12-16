@@ -31,3 +31,10 @@ The sign-up form is an Airtable form embedded on the site. Sign-ups land in the
 - `write/`: the voice posting page (not linked from the site; needs your GitHub key)
 - `scripts/rss.mjs`: builds `rss.xml` on each deploy
 - `.github/workflows/rss.yml`: rebuilds `rss.xml` when posts change (Pages serves the `main` branch as is)
+
+## New-post emails
+
+When `posts/posts.json` gains a newly published post, the **Email subscribers about new posts**
+workflow sends its title, summary and link to an Airtable automation (webhook URL stored in the
+repo secret `AIRTABLE_POST_WEBHOOK`). Airtable then emails every subscriber marked Subscribed.
+New subscribers get a welcome email from the **Welcome new subscriber** automation.
