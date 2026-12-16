@@ -220,7 +220,7 @@ async function openPost(p){
   show('post');
   $('p-title').textContent=p.title;$('p-meta').textContent=fmt(p.date);$('p-body').textContent='Loading…';
   document.title=p.title+' · Luis Valladolid';
-  try{const r=await fetch('posts/'+encodeURIComponent(p.slug)+'.md');if(!r.ok)throw 0;const md=(await r.text()).replace(/^---[\s\S]*?---\s*/,'');$('p-body').innerHTML=window.marked?marked.parse(md):md.split(/\n{2,}/).map(b=>'<p>'+esc(b)+'</p>').join('')}
+  try{const r=await fetch('posts/'+encodeURIComponent(p.slug)+'.md?v='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const md=(await r.text()).replace(/^---[\s\S]*?---\s*/,'');$('p-body').innerHTML=window.marked?marked.parse(md):md.split(/\n{2,}/).map(b=>'<p>'+esc(b)+'</p>').join('')}
   catch(e){$('p-body').textContent='This essay could not be loaded.'}
 }
 function route(){
@@ -229,7 +229,7 @@ function route(){
   if(p){openPost(p)}else{show(['writing','about','newsletter'].includes(h)?h:'home');document.title=h==='home'||!['writing','about','newsletter'].includes(h)?'Luis Valladolid':h[0].toUpperCase()+h.slice(1)+' · Luis Valladolid'}
   scrollTo(0,0);
 }
-fetch('posts/posts.json').then(r=>r.json()).then(a=>{posts=a.filter(p=>!p.draft).sort((a,b)=>b.date.localeCompare(a.date));list($('latest'),posts.slice(0,5));list($('all'),posts);route()}).catch(()=>{$('latest').innerHTML=$('all').innerHTML='<li class="empty">Essays could not be loaded.</li>';route()});
+fetch('posts/posts.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(a=>{posts=a.filter(p=>!p.draft).sort((a,b)=>b.date.localeCompare(a.date));list($('latest'),posts.slice(0,5));list($('all'),posts);route()}).catch(()=>{$('latest').innerHTML=$('all').innerHTML='<li class="empty">Essays could not be loaded.</li>';route()});
 addEventListener('hashchange',route);
 route();
 }
