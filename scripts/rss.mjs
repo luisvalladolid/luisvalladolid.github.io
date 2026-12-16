@@ -1,6 +1,6 @@
 // Builds rss.xml from posts/posts.json. Netlify runs this on every deploy.
 import { readFileSync, writeFileSync } from 'node:fs';
-const SITE = process.env.URL || 'https://luisvalladolid.netlify.app';
+const SITE = process.env.URL || 'https://luisvalladolid.github.io';
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[c]));
 const posts = JSON.parse(readFileSync('posts/posts.json', 'utf8'))
   .filter(p => !p.draft)

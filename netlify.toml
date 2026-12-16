@@ -1,4 +1,0 @@
-[build]
-  command = "node scripts/rss.mjs && mkdir -p public && cp -r index.html favicon.svg rss.xml posts write public/"
-  publish = "public"
-  functions = "netlify/functions"

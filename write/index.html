@@ -40,6 +40,7 @@ textarea{min-height:300px;resize:vertical;font:18px/1.65 "Source Serif 4",Georgi
 .msg{margin-top:16px;padding:14px 16px;border-radius:12px;background:var(--soft)}
 .msg:empty{display:none}
 .msg.err{border-left:4px solid #d93025}.msg.ok{border-left:4px solid #1e8e3e}
+.keys{margin:18px 0;border:1px solid var(--line);border-radius:12px;padding:12px 16px}.keys summary{cursor:pointer;font-weight:600;min-height:28px}
 .hint{color:var(--mute);font-size:14px;margin:6px 0 0}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
@@ -74,10 +75,14 @@ textarea{min-height:300px;resize:vertical;font:18px/1.65 "Source Serif 4",Georgi
   </div>
   <p class="hint">"Tidy up" removes ums and repeats, fixes punctuation and splits paragraphs. It keeps your words and adds nothing new.</p>
 
-  <div class="row" style="margin-top:18px">
-    <div><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password"></div>
-    <div class="checks" style="margin:24px 0 0"><label><input id="remember" type="checkbox" checked> Remember on this device</label></div>
-  </div>
+  <details class="keys" id="keys">
+    <summary>Settings (one time)</summary>
+    <div class="row" style="margin-top:14px">
+      <div><label for="gh">GitHub key</label><input id="gh" type="password" autocomplete="off" placeholder="github_pat_..."></div>
+      <div><label for="oa">OpenAI key (optional, for Tidy up)</label><input id="oa" type="password" autocomplete="off" placeholder="sk-..."></div>
+    </div>
+    <p class="hint">Saved only in this browser on this device. The GitHub key needs access to the luisvalladolid.github.io repo with Contents: Read and write.</p>
+  </details>
 
   <div class="actions">
     <button class="pub" id="publish" type="button">Publish</button>
@@ -90,8 +95,11 @@ textarea{min-height:300px;resize:vertical;font:18px/1.65 "Source Serif 4",Georgi
 {
 const $=id=>document.getElementById(id);
 const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
-const body=$('body'),title=$('title'),pw=$('pw');
-body.value=store.get('lvw-body')||'';title.value=store.get('lvw-title')||'';pw.value=store.get('lvw-pw')||'';
+const body=$('body'),title=$('title');
+body.value=store.get('lvw-body')||'';title.value=store.get('lvw-title')||'';
+const gh=$('gh'),oa=$('oa');gh.value=store.get('lvw-gh')||'';oa.value=store.get('lvw-oa')||'';
+if(!gh.value)$('keys').open=true;
+gh.addEventListener('change',()=>store.set('lvw-gh',gh.value.trim()||null));oa.addEventListener('change',()=>store.set('lvw-oa',oa.value.trim()||null));
 $('lang').value=store.get('lvw-lang')||'en-PH';
 $('tidy').checked=store.get('lvw-tidy')==='1';$('tidy').addEventListener('change',e=>store.set('lvw-tidy',e.target.checked?'1':'0'));
 body.addEventListener('input',()=>store.set('lvw-body',body.value));
@@ -120,20 +128,48 @@ $('mic').addEventListener('click',()=>{if(on){on=false;rec&&rec.stop();setMic(fa
 $('clear').addEventListener('click',()=>{if(!body.value||confirmClear()){body.value='';title.value='';store.set('lvw-body',null);store.set('lvw-title',null);msg('')}});
 let armed=false;function confirmClear(){if(armed)return true;armed=true;$('clear').textContent='Tap again to clear';setTimeout(()=>{armed=false;$('clear').textContent='Clear'},3000);return false}
 
+const REPO='luisvalladolid/luisvalladolid.github.io',BRANCH='main';
+const b64=t=>{const b=new TextEncoder().encode(t);let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(s)};
+const unb64=t=>new TextDecoder().decode(Uint8Array.from(atob(t.replace(/\n/g,'')),c=>c.charCodeAt(0)));
+const slugify=t=>t.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60).replace(/-+$/,'')||'post';
+const words=(t,n)=>{const w=t.replace(/[#>*_`\[\]()]/g,'').split(/\s+/).filter(Boolean);return w.slice(0,n).join(' ')+(w.length>n?'…':'')};
+const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Manila',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+async function api(path,opts={}){const r=await fetch(`https://api.github.com/repos/${REPO}/contents/${path}`,{...opts,headers:{authorization:'Bearer '+gh.value.trim(),accept:'application/vnd.github+json','content-type':'application/json'}});return r}
+async function tidy(text,t){
+  const r=await fetch('https://api.openai.com/v1/chat/completions',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+oa.value.trim()},body:JSON.stringify({model:'gpt-4o-mini',response_format:{type:'json_object'},messages:[
+    {role:'system',content:'You turn a spoken voice transcript into a blog post. Keep the author\'s own words, voice, opinions and first person. Only fix punctuation, capitalisation, filler words (um, uh, like, you know), false starts and repeated phrases, and split it into paragraphs. Add a few short "## " section headings only if the post is long. Do not add facts, examples or ideas that are not in the transcript. Return JSON: {"title": string, "summary": one sentence under 25 words, "markdown": string}.'},
+    {role:'user',content:(t?`Title the author chose: ${t}\n\n`:'')+'Transcript:\n'+text}]})});
+  if(!r.ok)throw new Error('AI tidy-up failed ('+r.status+'). Check your OpenAI key, or untick Tidy up.');
+  const d=await r.json();const o=JSON.parse(d.choices[0].message.content);if(!o.markdown)throw new Error('AI tidy-up returned nothing.');return o;
+}
 $('publish').addEventListener('click',async()=>{
   if(on){on=false;rec&&rec.stop();setMic(false)}
-  if(body.value.trim().length<20){msg('Say or type a bit more first.','err');return}
-  if(!pw.value){msg('Enter your password.','err');pw.focus();return}
-  store.set('lvw-pw',$('remember').checked?pw.value:null);
-  $('publish').disabled=true;msg($('tidy').checked?'Tidying up and publishing… this can take 20 seconds.':'Publishing…');
+  let text=body.value.trim(),t=title.value.trim().slice(0,140),summary='';
+  if(text.length<20){msg('Say or type a bit more first.','err');return}
+  if(!gh.value.trim()){$('keys').open=true;msg('Add your GitHub key in Settings first.','err');gh.focus();return}
+  if($('tidy').checked&&!oa.value.trim()){$('keys').open=true;msg('Add your OpenAI key in Settings, or untick Tidy up.','err');return}
+  store.set('lvw-gh',gh.value.trim());if(oa.value.trim())store.set('lvw-oa',oa.value.trim());
+  $('publish').disabled=true;
   try{
-    const r=await fetch('/api/publish-post',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({password:pw.value,title:title.value,text:body.value,tidy:$('tidy').checked,draft:$('draft').checked})});
-    const d=await r.json().catch(()=>({error:'Unexpected response from the server.'}));
-    if(!r.ok||!d.ok)throw new Error(d.error||'Publishing failed.');
-    const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-    msg(d.draft?`Saved "<b>${esc(d.title)}</b>" as a hidden draft.`:`Posted "<b>${esc(d.title)}</b>". It goes live in about a minute at <a href="../#${encodeURIComponent(d.slug)}">your blog</a>.`,'ok');
+    if($('tidy').checked){msg('Tidying up… this can take 20 seconds.');const o=await tidy(text,t);text=String(o.markdown).trim();t=t||String(o.title||'').trim();summary=String(o.summary||'').trim()}
+    if(!t)t=words(text.split(/\n/)[0],8).replace(/[.,;:!?…]+$/,'');
+    if(!summary)summary=words(text,24);
+    msg('Publishing…');
+    const lr=await api('posts/posts.json?ref='+BRANCH);
+    if(lr.status===401||lr.status===403)throw new Error('GitHub refused your key. Check it has Contents: Read and write on '+REPO+'.');
+    if(!lr.ok)throw new Error('Could not read the post list from GitHub ('+lr.status+').');
+    const lf=await lr.json();const posts=JSON.parse(unb64(lf.content));
+    const base=slugify(t);let slug=base,n=2;while(posts.some(p=>p.slug===slug))slug=base+'-'+(n++);
+    const entry={slug,title:t,date:today(),summary};if($('draft').checked)entry.draft=true;
+    const pr=await api('posts/'+slug+'.md',{method:'PUT',body:JSON.stringify({message:'New post: '+t,content:b64(text+'\n'),branch:BRANCH})});
+    if(!pr.ok)throw new Error('GitHub refused the post file ('+pr.status+').');
+    posts.unshift(entry);
+    const ur=await api('posts/posts.json',{method:'PUT',body:JSON.stringify({message:`Add "${t}" to post list`,content:b64(JSON.stringify(posts,null,2)+'\n'),sha:lf.sha,branch:BRANCH})});
+    if(!ur.ok)throw new Error('Saved the essay, but the post list update failed ('+ur.status+'). Try again.');
+    const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    msg(entry.draft?`Saved "<b>${esc(t)}</b>" as a hidden draft.`:`Posted "<b>${esc(t)}</b>". It goes live in about a minute at <a href="../#${encodeURIComponent(slug)}">your blog</a>.`,'ok');
     body.value='';title.value='';store.set('lvw-body',null);store.set('lvw-title',null);
-  }catch(e){msg(e.message,'err')}
+  }catch(e){msg(e.message||'Publishing failed.','err')}
   finally{$('publish').disabled=false}
 });
 }

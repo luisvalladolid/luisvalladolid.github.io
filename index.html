@@ -177,23 +177,16 @@ button,input{font:inherit}
 .sub .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px 48px;align-items:center}
 .sub h2{font-size:clamp(26px,3.4vw,38px)}
 .sub p{color:#b9bcb5;margin:10px 0 0}
-.sub form{display:flex;gap:10px;flex-wrap:wrap}
-.sub input[type=email]{flex:1 1 220px;min-height:48px;padding:0 14px;font-size:16px;border-radius:10px;border:1px solid #2f332e;background:#191c18;color:#efeee8}
-.sub button{min-height:48px;padding:0 22px;border:0;border-radius:10px;background:var(--acc);color:#111311;font-weight:600;cursor:pointer}
-.sub button:hover{filter:brightness(1.08)}
-.sub .msg{flex-basis:100%;margin:4px 0 0;font-size:14px;color:#cfd0c9;min-height:1.4em}
-.hp{position:absolute;left:-9999px}
+.sub .frame{background:#fff;border-radius:14px;overflow:hidden;min-height:420px}
+.sub iframe{display:block;width:100%;height:440px;border:0;background:#fff}
+.sub .alt{margin-top:10px;font-size:14px;color:#b9bcb5}.sub .alt a{color:#efeee8}
 </style>
 <div class="wrap">
   <div><h2>Get new essays by email.</h2><p>A short note when something new is up. Nothing else.</p></div>
-  <form id="nl" name="newsletter" method="POST" data-netlify="true" netlify-honeypot="company">
-    <input type="hidden" name="form-name" value="newsletter">
-    <label class="hp">Company <input id="nl-company" name="company" tabindex="-1" autocomplete="off"></label>
-    <label for="nl-email" class="hp">Email address</label>
-    <input id="nl-email" type="email" name="email" required placeholder="you@example.com" autocomplete="email">
-    <button type="submit">Subscribe</button>
-    <p class="msg" id="nl-msg" role="status"></p>
-  </form>
+  <div>
+    <div class="frame"><iframe src="https://airtable.com/embed/appagfp7jN0TF67wC/pagIc1m5brweVGVnk/form" title="Newsletter sign-up form" loading="lazy"></iframe></div>
+    <p class="alt">Form not showing? <a href="https://airtable.com/appagfp7jN0TF67wC/pagIc1m5brweVGVnk/form">Open the sign-up form</a>.</p>
+  </div>
 </div>
 </section>
 
@@ -239,15 +232,7 @@ function route(){
 fetch('posts/posts.json').then(r=>r.json()).then(a=>{posts=a.filter(p=>!p.draft).sort((a,b)=>b.date.localeCompare(a.date));list($('latest'),posts.slice(0,5));list($('all'),posts);route()}).catch(()=>{$('latest').innerHTML=$('all').innerHTML='<li class="empty">Essays could not be loaded.</li>';route()});
 addEventListener('hashchange',route);
 route();
-$('nl').addEventListener('submit',async e=>{
-  e.preventDefault();const f=e.target,msg=$('nl-msg');
-  if(!/netlify\.app$|luisvalladolid\.com$/.test(location.hostname)){msg.textContent='Preview only: sign-ups start working once the site is live on Netlify.';return}
-  msg.textContent='Subscribing…';
-  try{const r=await fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(new FormData(f)).toString()});if(!r.ok)throw 0;msg.textContent="You're in. Thanks for subscribing.";f.reset()}
-  catch(err){msg.textContent='Something went wrong. Please try again.'}
-});
 }
 </script>
-<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>
